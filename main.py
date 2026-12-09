@@ -35,8 +35,16 @@ ENTRY = (
     "restaurant-rich ramen."
 )
 
+# Judge's gate: 1-180 UTF-8 characters, one sentence. Fail loudly
+# instead of silently writing an entry the grader would reject.
+MAX_CHARS = 180
+
 
 def main():
+    if not 1 <= len(ENTRY) <= MAX_CHARS:
+        raise ValueError(f"entry is {len(ENTRY)} chars, gate is 1-{MAX_CHARS}")
+    if ENTRY.count(".") != 1 or not ENTRY.endswith("."):
+        raise ValueError("entry must be exactly one sentence")
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
