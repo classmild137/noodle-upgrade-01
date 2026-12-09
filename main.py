@@ -47,8 +47,15 @@ def main():
         raise ValueError("entry must be exactly one sentence")
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(output_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
+    # Read back and verify: a partial or mangled write must fail loudly
+    # instead of shipping a truncated entry to the grader.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    if written != ENTRY + "\n":
+        raise ValueError("entry.txt does not match ENTRY after write")
 
 
 if __name__ == "__main__":
